@@ -1,0 +1,13 @@
+{
+  "about": "What mc kit mushroom-wand gives you: a mushroom wand. Right-click the ground and a giant mushroom grows there.",
+  "emoji": "🍄",
+  "items": [
+    ["family:mushroom_wand", 1]
+  ],
+  "craft": [
+    ["minecraft:crafting_table", 1],
+    ["minecraft:stick", 1],
+    ["minecraft:red_mushroom", 1],
+    ["minecraft:bone_meal", 1]
+  ]
+}
