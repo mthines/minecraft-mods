@@ -1,0 +1,7 @@
+{
+  "resource_pack_name": "christmas",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "family_christmas_wand": { "textures": "textures/items/christmas_wand" }
+  }
+}

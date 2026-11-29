@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:recipe_shaped": {
+    "description": { "identifier": "family:christmas_wand" },
+    "tags": ["crafting_table"],
+    "pattern": ["  T", " G ", "S  "],
+    "key": {
+      "T": "minecraft:spruce_sapling",
+      "G": "minecraft:glowstone_dust",
+      "S": "minecraft:stick"
+    },
+    "unlock": [{ "item": "minecraft:spruce_sapling" }],
+    "result": { "item": "family:christmas_wand" }
+  }
+}

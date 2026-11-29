@@ -1,0 +1,13 @@
+{
+  "about": "What mc kit christmas gives you: a Christmas wand. Right-click the ground and a decorated Christmas tree grows there, with lights, a golden star and presents.",
+  "emoji": "🎄",
+  "items": [
+    ["family:christmas_wand", 1]
+  ],
+  "craft": [
+    ["minecraft:crafting_table", 1],
+    ["minecraft:stick", 1],
+    ["minecraft:spruce_sapling", 1],
+    ["minecraft:glowstone_dust", 1]
+  ]
+}
