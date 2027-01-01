@@ -1,0 +1,7 @@
+{
+  "resource_pack_name": "rail-wand",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "family_rail_wand": { "textures": "textures/items/rail_wand" }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Rail Wand Resources",
+    "description": "Pictures and sounds.",
+    "uuid": "ad184efb-99ba-47f5-aa05-a7f763b2efaa",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      80
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "82023faa-2ef1-4641-bedd-71e1138ad202",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

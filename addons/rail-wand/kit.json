@@ -1,0 +1,13 @@
+{
+  "about": "What mc kit rail-wand gives you: a rail wand. Right-click a block to start a track on top of it, then right-click (in the air too) to add the next piece of track where you look: a stone block and a rail on top. Look up a little and the track climbs a block, look down and it drops one. Turn to look another way and it curves. With --craft, also what crafts another one.",
+  "emoji": "🚃",
+  "items": [
+    ["family:rail_wand", 1]
+  ],
+  "craft": [
+    ["minecraft:crafting_table", 1],
+    ["minecraft:rail", 1],
+    ["minecraft:cobblestone", 1],
+    ["minecraft:stick", 1]
+  ]
+}
