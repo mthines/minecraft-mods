@@ -19,6 +19,7 @@ test("tools come as one, blocks as a stack", () => {
   assert.equal(itemCount("diamond_sword"), 1);
   assert.equal(itemCount("oak_boat"), 1);
   assert.equal(itemCount("oak_planks"), 64);
+  for (const rail of ["rail", "golden_rail", "detector_rail", "activator_rail"]) assert.equal(itemCount(rail), 256);
 });
 
 test("searching: words in any order, spaces for underscores, best match first", () => {

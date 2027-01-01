@@ -87,3 +87,41 @@ export async function otherItemsBuildNothing(t) {
   await t.wait(30);
   t.assert(typeAt(t, 0, 1, 3) !== "minecraft:rail", "A stick laid a rail");
 }
+
+/** Sneak and use in the air once: the wand in the hand changes mode. */
+async function changeMode(t, player) {
+  player.isSneaking = true;
+  await t.wait(10);
+  t.assert(player.useItemInSlot(0), "Couldn't use the wand in the air");
+  await t.wait(10);
+  player.isSneaking = false;
+}
+const held = (player) => player.getComponent("minecraft:inventory").container.getItem(0)?.typeId;
+
+export async function sneakAndUseInTheAirChangesModeAndBuildsNothing(t) {
+  const player = await start(t);
+  await changeMode(t, player);
+  t.assert(held(player) === "family:rail_wand_powered", `Sneak and use should swap in the powered wand, but the player holds ${held(player)}`);
+  t.assert(typeAt(t, 0, 1, 5) !== "minecraft:rail", "Changing mode laid a rail");
+  await changeMode(t, player);
+  t.assert(held(player) === "family:rail_wand", `A second change should go back to the plain wand, but the player holds ${held(player)}`);
+}
+
+export async function poweredModeLaysPoweredRailOnRedstone(t) {
+  const player = await start(t);
+  await changeMode(t, player);
+  await more(t, player);
+  t.assert(typeAt(t, 0, 1, 5) === "minecraft:golden_rail", `Expected a powered rail, found ${typeAt(t, 0, 1, 5)}`);
+  t.assert(typeAt(t, 0, 0, 5) === "minecraft:redstone_block", "The powered rail has no redstone block under it");
+  t.assert(block(t, 0, 1, 5)?.permutation.getState("rail_data_bit") === true, "The powered rail isn't powered");
+}
+
+export async function poweredModeStillTurnsWithAPlainCurve(t) {
+  const player = await start(t);
+  await changeMode(t, player);
+  await more(t, player);
+  await look(t, player, EAST, 0);
+  await more(t, player);
+  t.assert(typeAt(t, 0, 1, 5) === "minecraft:rail" && shape(t, 0, 1, 5) === 9, "The corner should be a plain curved rail");
+  t.assert(typeAt(t, 1, 1, 5) === "minecraft:golden_rail", "The track after the corner should be powered rail");
+}

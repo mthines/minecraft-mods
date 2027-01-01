@@ -1,8 +1,9 @@
 {
-  "about": "What mc kit rail-wand gives you: a rail wand. Right-click a block to start a track on top of it, then right-click (in the air too) to add the next piece of track where you look: a stone block and a rail on top. Look up a little and the track climbs a block, look down and it drops one. Turn to look another way and it curves. With --craft, also what crafts another one.",
+  "about": "What mc kit rail-wand gives you: a rail wand and 256 rails. Right-click a block to start a track on top of it, then right-click (in the air too) to add the next piece of track where you look: a stone block and a rail on top. Look up a little and the track climbs a block, look down and it drops one. Turn to look another way and it curves. Sneak and use it in the air to change its mode (like the Fill Bucket): the wand in your hand changes picture (plain = stone and rail, red tip = a redstone block and a powered rail that pushes the cart on, uphill too). With --craft, also what crafts another one.",
   "emoji": "🚃",
   "items": [
-    ["family:rail_wand", 1]
+    ["family:rail_wand", 1],
+    ["minecraft:rail", 256]
   ],
   "craft": [
     ["minecraft:crafting_table", 1],

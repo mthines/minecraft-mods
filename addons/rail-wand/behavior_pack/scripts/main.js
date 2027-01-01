@@ -1,9 +1,19 @@
-import { BlockPermutation, system, world } from "@minecraft/server";
+import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 
 const WAND = "family:rail_wand";
 const COOLDOWN = 5; // ticks between pieces of track per player: holding the button builds about 4 a second
 const RAIL = "minecraft:rail";
-const SUPPORT = "minecraft:stone";
+const POWERED_RAIL = "minecraft:golden_rail";
+
+// The mode says what a piece of track is made of, and it is the item in your hand: each mode is its own wand with its own picture
+// (plain: a stone block and a rail; red tip: a redstone block and a powered rail, which pushes the cart on, uphill too).
+// Sneak and use the wand in the air to swap it for the next one, like the Fill Bucket.
+const MODES = ["rail", "powered"];
+const WANDS = { rail: WAND, powered: "family:rail_wand_powered" };
+/** @type {Record<string, string>} item id → mode */
+const MODE_OF = Object.fromEntries(Object.entries(WANDS).map(([mode, id]) => [id, mode]));
+const LABEL = { rail: "Rail", powered: "Powered rail" };
+const ABOUT = { rail: "a stone block and a rail", powered: "a redstone block and a powered rail" };
 const STEEP = 0.3; // how far up or down you must look (view direction y, 0.3 is about 17°) for the track to climb or drop
 
 /** The four ways a track can go. `name` is how the rail block states call that side. */
@@ -22,6 +32,8 @@ const curveOf = (a, b) => CURVES[[a, b].sort().join(",")];
 const tips = new Map();
 /** @type {Map<string, number>} player id → tick they may build again */
 const nextBuild = new Map();
+/** @type {Map<string, number>} player id → tick of their last click on a block (the use in the air that follows it is not a mode change) */
+const lastClick = new Map();
 
 const say = (player, text) => {
   try {
@@ -34,10 +46,19 @@ const say = (player, text) => {
 /** The side you are looking towards. @param {import("@minecraft/server").Vector3} view */
 const facing = (view) => (Math.abs(view.x) > Math.abs(view.z) ? (view.x > 0 ? "east" : "west") : view.z > 0 ? "south" : "north");
 
-const setRail = (block, railDirection) => block.setPermutation(BlockPermutation.resolve(RAIL, { rail_direction: railDirection }));
+/** Lays a rail of `type` (the block's own if left out) in a shape (rail_direction). */
+const setRail = (block, railDirection, type = block.typeId) =>
+  block.setPermutation(BlockPermutation.resolve(type, type === POWERED_RAIL ? { rail_direction: railDirection, rail_data_bit: true } : { rail_direction: railDirection }));
+
+/** Swaps the wand in the player's hand for the next mode's. @param {import("@minecraft/server").Player} player @param {string} mode the mode it is in now */
+function nextMode(player, mode) {
+  const next = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+  player.getComponent("minecraft:inventory")?.container?.setItem(player.selectedSlotIndex, new ItemStack(WANDS[next], 1));
+  say(player, `§bRail Wand mode: §f${LABEL[next]} §7(${ABOUT[next]})`);
+}
 
 /** One more piece of track from the tip: a stone block with a rail on top, one step ahead, up or down. */
-function extend(player, tip, dir, step) {
+function extend(player, tip, dir, step, mode) {
   const { dimension } = tip;
   const d = DIRS[dir];
   if (tip.dir && DIRS[tip.dir].opposite === dir) return say(player, "§eThe track goes the other way: look where it's going");
@@ -55,16 +76,19 @@ function extend(player, tip, dir, step) {
   if (!next || !tipBlock) return;
   if (!next.isAir) return say(player, "§eSomething is in the way");
   // The stone under the new rail, only where nothing is built yet.
+  // A powered rail only gets its power from the redstone block we put under it, so it is a plain rail where the ground was already there.
   const under = dimension.getBlock({ x: at.x, y: at.y - 1, z: at.z });
-  if (under && (under.isAir || under.isLiquid)) under.setType(SUPPORT);
+  const fresh = Boolean(under && (under.isAir || under.isLiquid));
+  const powered = mode === "powered" && fresh;
+  if (under && fresh) under.setType(powered ? "minecraft:redstone_block" : "minecraft:stone");
 
   const goes = DIRS[dir];
   const newTurning = tip.dir && tip.dir !== dir;
   if (step === 1) setRail(tipBlock, goes.up); // the rail before a climb leans up towards the next one
-  else if (newTurning) setRail(tipBlock, curveOf(DIRS[tip.dir].opposite, dir));
+  else if (newTurning) setRail(tipBlock, curveOf(DIRS[tip.dir].opposite, dir), RAIL); // powered rails can't curve
   else if (!tip.dir) setRail(tipBlock, goes.axis);
   // A drop: the new rail is the low one and leans up towards the old one. Otherwise it lies flat.
-  setRail(next, step === -1 ? DIRS[goes.opposite].up : goes.axis);
+  setRail(next, step === -1 ? DIRS[goes.opposite].up : goes.axis, powered ? POWERED_RAIL : RAIL);
 
   tips.set(player.id, { dimension, ...at, dir, lastDown: step === -1 });
   try {
@@ -75,7 +99,7 @@ function extend(player, tip, dir, step) {
 }
 
 /** @param {import("@minecraft/server").Player} player @param {import("@minecraft/server").Block} [block] the block clicked, if any */
-function build(player, block) {
+function build(player, block, mode) {
   if (system.currentTick < (nextBuild.get(player.id) ?? 0)) return;
   nextBuild.set(player.id, system.currentTick + COOLDOWN);
   const view = player.getViewDirection();
@@ -87,31 +111,38 @@ function build(player, block) {
     const start = isRail ? block : block.above();
     if (!start || (!isRail && !start.isAir)) return say(player, "§eNo room for a rail there");
     if (isRail && block.permutation.getState("rail_direction") > 1) return say(player, "§eClick a straight rail to go on from it");
-    if (!isRail) setRail(start, DIRS[dir].axis);
+    if (!isRail) setRail(start, DIRS[dir].axis, RAIL);
     tips.set(player.id, { dimension: start.dimension, x: start.x, y: start.y, z: start.z, dir: undefined, lastDown: false });
-    return extend(player, tips.get(player.id), dir, step);
+    return extend(player, tips.get(player.id), dir, step, mode);
   }
   const tip = tips.get(player.id);
   if (!tip) return say(player, "§eRight-click a block to start the track");
   if (tip.dimension.id !== player.dimension.id) return say(player, "§eRight-click a block to start a new track here");
-  extend(player, tip, dir, step);
+  extend(player, tip, dir, step, mode);
 }
 
 world.beforeEvents.playerInteractWithBlock.subscribe(({ player, block, itemStack }) => {
-  if (!player || itemStack?.typeId !== WAND) return; // NPCs come through as undefined
+  const mode = itemStack ? MODE_OF[itemStack.typeId] : undefined;
+  if (!player || !mode) return; // NPCs come through as undefined
+  lastClick.set(player.id, system.currentTick);
   system.run(() => {
-    if (player.isValid && block.isValid) build(player, block);
+    if (player.isValid && block.isValid) build(player, block, mode);
   }); // a before event can't change the world
 });
 
+// Use it in the air: sneaking changes the mode, otherwise it goes on with the track.
 world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
-  if (!player || itemStack?.typeId !== WAND) return;
+  const mode = itemStack ? MODE_OF[itemStack.typeId] : undefined;
+  if (!player || !mode) return;
+  if (system.currentTick === lastClick.get(player.id)) return; // that was the click on a block
+  if (player.isSneaking) return nextMode(player, mode);
   system.run(() => {
-    if (player.isValid) build(player);
-  }); // queued after a click on a block, which builds first and holds this one back with the cooldown
+    if (player.isValid) build(player, undefined, mode);
+  });
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   nextBuild.delete(playerId);
+  lastClick.delete(playerId);
   tips.delete(playerId);
 });

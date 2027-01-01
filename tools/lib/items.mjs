@@ -12,8 +12,11 @@ const KNOWN = new Set(ITEMS);
 /** Things that don't stack: you get one, not a stack of 64 swords. */
 const SINGLE = /(_sword|_pickaxe|_axe|_shovel|_hoe|_helmet|_chestplate|_leggings|_boots|_horse_armor|_boat|_chest_boat|_raft|_minecart|^minecart|^bow$|^crossbow$|^shield$|^elytra$|^trident$|^mace$|^saddle$|^fishing_rod$|^flint_and_steel$|^shears$|^brush$|^spyglass$|^compass$|^clock$|^recovery_compass$|^bucket$|_bucket$|_potion$|^potion$|^splash_potion$|^lingering_potion$|^enchanted_book$|^written_book$|^writable_book$|^totem_of_undying$|^goat_horn$|^wolf_armor$|^carrot_on_a_stick$|^warped_fungus_on_a_stick$|^turtle_helmet$|^music_disc|_music_disc$|^disc_fragment|^banner_pattern|_banner_pattern$|_smithing_template$|_armor_trim_smithing_template$)/;
 
+/** Rails come 256 at a time (four stacks): a roller coaster takes a lot. */
+const RAILS = /^(golden_|detector_|activator_)?rail$/;
+
 /** How many a give hands over: a full stack, or one for things that don't stack. @param {string} name */
-export const itemCount = (name) => (SINGLE.test(name) ? 1 : 64);
+export const itemCount = (name) => (SINGLE.test(name) ? 1 : RAILS.test(name) ? 256 : 64);
 
 /** @param {string} kit like item:oak_planks @returns {string | undefined} the item's short name, if it is one */
 export const itemOfKit = (kit) => (kit.startsWith(ITEM_PREFIX) && KNOWN.has(kit.slice(ITEM_PREFIX.length)) ? kit.slice(ITEM_PREFIX.length) : undefined);
