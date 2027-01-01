@@ -1,0 +1,29 @@
+{
+  "about": "What mc kit drone gives you: three drones, as blowing one up uses it. With --craft, also what crafts another.",
+  "emoji": "🛸",
+  "category": "weapons",
+  "items": [
+    [
+      "family:drone",
+      3
+    ]
+  ],
+  "craft": [
+    [
+      "minecraft:crafting_table",
+      1
+    ],
+    [
+      "minecraft:iron_ingot",
+      4
+    ],
+    [
+      "minecraft:redstone",
+      2
+    ],
+    [
+      "minecraft:tnt",
+      1
+    ]
+  ]
+}

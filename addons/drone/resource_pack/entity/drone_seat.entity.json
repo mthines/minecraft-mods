@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "family:drone_seat",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/drone"
+      },
+      "geometry": {
+        "default": "geometry.family_drone_seat"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

@@ -147,6 +147,7 @@ flowchart LR
 | [`portal-gun`](./addons/portal-gun) | A portal gun: right-click puts a blue portal on the wall, floor, or ceiling you aim at, sneak + right-click an orange one. Players, mobs, and dropped items that walk into one come out of the other. | Item + picture + recipe + code, with tests |
 | [`grappling-hook`](./addons/grappling-hook) | A grappling hook that pulls you to the block you aim at, up to 40 blocks away, like a zipline across a valley, and you float down after with no fall damage. Hook a mob to yank it to you. | Item + picture + recipe + code, with tests |
 | [`size-potions`](./addons/size-potions) | Shrink and grow potions that each make you 2.5 times smaller or bigger than you are now (a tenth up to 10 times normal): tiny enough for 1-block holes, or a fast giant with big jumps. 12 minutes, restarted by every potion, with a warning a minute before. The camera follows at your new height. | Items + pictures + recipes + player.json + code, with tests |
+| [`drone`](./addons/drone) | A drone you fly from inside your house: you sit down and see through its camera. It flies where you look, up to 56 blocks away. Tap or hold jump to shoot like the machine gun, use it again to blow it up like a bazooka missile, sneak to bring it home. | Item + entity + model + pictures + recipe + code, with tests |
 
 Each add-on is a folder in `addons/` with up to two packs:
 
