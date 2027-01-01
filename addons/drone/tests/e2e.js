@@ -118,6 +118,21 @@ export async function leavingTheGameRemovesTheDrone(t) {
   await t.until(() => t.entities(DRONE).length === 0 && t.entities(SEAT).length === 0, "The drone is still there after its pilot left");
 }
 
+export async function dyingEndsTheFlight(t) {
+  const { player } = await launch(t);
+  player.kill();
+  await t.until(() => t.entities(DRONE).length === 0 && t.entities(SEAT).length === 0, "The drone is still there after its pilot died");
+}
+
+export async function aTeleportedPilotStaysWhereTheyWereSent(t) {
+  const { player } = await launch(t, 0, -10);
+  const sentTo = t.at(0.5, 0, 10.5);
+  player.teleport(sentTo);
+  await t.until(() => t.entities(DRONE).length === 0 && t.entities(SEAT).length === 0, "The drone is still there after its pilot was teleported");
+  await t.wait(10);
+  t.assert(far(player.location, sentTo) < 2, `The pilot should stay where they were sent, but is ${far(player.location, sentTo).toFixed(1)} blocks away`);
+}
+
 export async function itStopsAtTheEdgeOfItsRange(t) {
   const { player, drone } = await launch(t, 0, -14);
   player.lookAtLocation(t.at(0.5, 200, -13.5)); // straight up, where the world is loaded all the way
