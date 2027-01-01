@@ -726,7 +726,7 @@ const onOff = (/** @type {boolean | undefined} */ on) => (on === undefined ? ["?
 /**
  * The o key: switches and the less used commands. A switch that only mc dev keeps (like sending saves)
  * flips right away and opens the menu again, on the same row, so several can be flipped in a row.
- * Each also has a key of its own outside the menu (s, h, i, p, f, b, u, v, z, j, c, m), except updating Minecraft.
+ * Each also has a key of its own outside the menu (s, h, i, p, f, b, u, v, z, j, c, m, r), except the doctor, start, stop, and updating Minecraft.
  * @param {number} [index]
  */
 /** Reads the rules back from the server (each ./mc rule command with no on/off says its value), for the status row. @param {() => void} [then] */
@@ -767,6 +767,7 @@ function optionsMenu(index = 0) {
     ["Doctor: let Claude fix it", undefined, () => void (confirm = { question: "Let Claude fix what the doctor finds? It may restart Colima or the server, which kicks everyone.", then: () => mc(["doctor", "--fix"]) })],
     ["Start the server", undefined, startServer],
     ["Stop the server", undefined, stopServer],
+    ["Restart the server (loads new mods)", undefined, () => commands.r()],
     ["Update Minecraft (so updated devices can join)", undefined, () => void (confirm = { question: `Update the server to the newest Minecraft? It restarts twice. ${KICK}`, then: () => mc(["update"]) })],
   ];
   pick(
