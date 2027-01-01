@@ -215,6 +215,7 @@ function hurt(/** @type {import("@minecraft/server").Entity} */ entity, /** @typ
   entity.applyDamage(DAMAGE, { cause: EntityDamageCause.entityAttack, damagingEntity: shooter });
   if (!health || !entity.isValid || health.currentValue < before || health.currentValue <= 0) return;
   if (entity instanceof Player) return; // players get their normal hurt time (and creative players aren't hurt)
+  if (entity.matches({ families: ["inanimate"], excludeFamilies: ["horde_nest"] })) return; // vehicles and furniture can't be hurt (a horde nest can: it's there to be shot)
   if (health.currentValue > DAMAGE) health.setCurrentValue(health.currentValue - DAMAGE);
   else entity.kill();
 }

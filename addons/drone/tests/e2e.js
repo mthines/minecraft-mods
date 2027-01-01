@@ -63,6 +63,18 @@ export async function itShootsFromTheDroneNotFromYou(t) {
   await t.until(() => health() < full, `The husk in front of the drone still has full health (${full})`);
 }
 
+export async function aParkedPlaneSurvivesItsBullets(t) {
+  const { player, drone } = await launch(t, 0, -10);
+  drone.teleport(t.at(0.5, 0.2, 0.5)); // low: the plane is only a block high
+  const plane = t.dimension.spawnEntity("family:fighter", t.at(0.5, 0, 8.5));
+  await t.wait(10);
+  for (let tap = 0; tap < 3; tap++) {
+    player.attack();
+    await t.wait(20);
+  }
+  t.assert(plane.isValid, "The drone's bullets destroyed a parked plane");
+}
+
 export async function usingItAgainBlowsItUpWhereItIs(t) {
   const { player, drone, home } = await launch(t, 0, -14);
   drone.teleport(t.at(0.5, 0.5, 8.5));
