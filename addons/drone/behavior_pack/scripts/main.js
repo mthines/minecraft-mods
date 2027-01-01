@@ -13,6 +13,7 @@ const SMOOTH = 0.2; // how quickly it gets to the speed you ask for (1 = at once
 // server.properties), and your device only gets the world around your body: further out the drone would disappear.
 const RANGE = 56;
 const EYE = 0.3; // the camera's height in the drone
+const LAUNCH_REACH = 2; // how far ahead of you to look for a wall when launching
 
 // The same as the machine gun (addons/weapons) and the bazooka's missile (addons/bazooka).
 const DAMAGE = 7;
@@ -20,6 +21,7 @@ const GUN_RANGE = 60;
 const COOLDOWN = 3; // ticks between shots
 const BURST = 5; // shots from one tap
 const BLAST = 10;
+const SHAKE_RANGE = 60; // blocks from the explosion where players feel it
 
 const NEW_PRESS = 10; // ticks: uses closer together than this are one press held down, so holding it never blows up the drone you just launched
 
@@ -66,8 +68,8 @@ function launch(player) {
   const { dimension, location: home } = player;
   const head = player.getHeadLocation();
   const look = player.getViewDirection();
-  const wall = dimension.getBlockFromRay(head, look, { maxDistance: 2 });
-  const room = wall ? distance(head, { x: wall.block.x + wall.faceLocation.x, y: wall.block.y + wall.faceLocation.y, z: wall.block.z + wall.faceLocation.z }) : 2;
+  const wall = dimension.getBlockFromRay(head, look, { maxDistance: LAUNCH_REACH });
+  const room = wall ? distance(head, { x: wall.block.x + wall.faceLocation.x, y: wall.block.y + wall.faceLocation.y, z: wall.block.z + wall.faceLocation.z }) : LAUNCH_REACH;
   const start = along(head, look, Math.max(0, room - 0.7)); // in front of you, but not in a wall
   const seat = dimension.spawnEntity(SEAT, home);
   if (!seat.getComponent("minecraft:rideable")?.addRider(player)) return seat.remove();
@@ -123,9 +125,9 @@ function detonate(player, flight) {
     dimension.createExplosion(at, BLAST, options); // the pilot isn't a normal player
   }
   dimension.spawnParticle("minecraft:huge_explosion_emitter", at);
-  for (const near of dimension.getPlayers({ location: at, maxDistance: 60 })) {
+  for (const near of dimension.getPlayers({ location: at, maxDistance: SHAKE_RANGE })) {
     if (!near) continue; // NPCs (simulated players from the npc mod) come through as undefined in other mods
-    near.runCommand(`camerashake add @s ${(1 - (distance(near.location, at) / 60) * 0.7).toFixed(2)} 1.5 positional`);
+    near.runCommand(`camerashake add @s ${(1 - (distance(near.location, at) / SHAKE_RANGE) * 0.7).toFixed(2)} 1.5 positional`);
   }
 }
 
