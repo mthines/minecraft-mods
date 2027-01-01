@@ -250,7 +250,15 @@ world.afterEvents.worldLoad.subscribe(() => {
   for (const name of ["overworld", "nether", "the_end"]) {
     const dimension = world.getDimension(name);
     for (const seat of dimension.getEntities({ type: SEAT })) {
-      for (const rider of seat.getComponent("minecraft:rideable")?.getRiders() ?? []) if (rider instanceof Player) rider.camera.clear();
+      const rideable = seat.getComponent("minecraft:rideable");
+      for (const rider of rideable?.getRiders() ?? []) {
+        try {
+          if (rider instanceof Player) rider.camera.clear();
+        } catch {
+          // no screen
+        }
+      }
+      rideable?.ejectRiders(); // first, as in land
       seat.remove();
     }
     for (const drone of dimension.getEntities({ type: DRONE })) drone.remove();
