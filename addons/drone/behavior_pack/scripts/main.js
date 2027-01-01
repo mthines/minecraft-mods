@@ -133,18 +133,30 @@ function detonate(player, flight) {
 system.runInterval(() => {
   for (const [id, flight] of flights) {
     const player = world.getEntity(id);
-    if (!(player instanceof Player)) land(id, flight, undefined); // left the game
-    else if (!stillFlying(player, flight)) land(id, flight, player);
-    else {
-      steer(player, flight);
-      if (jumps(player) || flight.burst > 0) shoot(player, flight);
-      watch(player, flight, 0.1);
-      if (system.currentTick % 10 === 0) {
-        player.onScreenDisplay.setActionBar(flight.atEdge ? "§eThe drone can't fly any further from you." : "§bDrone§r  tap or jump: shoot · use: blow up · sneak: come home");
-      }
+    if (!(player instanceof Player)) {
+      land(id, flight, undefined); // left the game
+      continue;
+    }
+    try {
+      fly(player, flight);
+    } catch (e) {
+      // End only this flight, so the other pilots' drones fly on and the error doesn't come back every tick.
+      console.error(`The drone of ${player.name} stopped: ${e}`);
+      land(id, flight, player);
     }
   }
 });
+
+/** One tick of a flight. @param {Player} player @param {Flight} flight */
+function fly(player, flight) {
+  if (!stillFlying(player, flight)) return land(player.id, flight, player);
+  steer(player, flight);
+  if (jumps(player) || flight.burst > 0) shoot(player, flight);
+  watch(player, flight, 0.1);
+  if (system.currentTick % 10 === 0) {
+    player.onScreenDisplay.setActionBar(flight.atEdge ? "§eThe drone can't fly any further from you." : "§bDrone§r  tap or jump: shoot · use: blow up · sneak: come home");
+  }
+}
 
 /** Sneaking, dying and teleporting all get you off the seat, and throwing the drone away ends it too. @param {Player} player @param {Flight} flight */
 function stillFlying(player, { drone, seat, slot }) {
